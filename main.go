@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"github.com/yaml/go-yaml"
 	"go.jetify.com/sse"
-	"log"
 	"net/http"
 	"os"
 	"os/exec"
@@ -13,10 +12,9 @@ import (
 )
 
 type Command struct {
-	Name   string `yaml:"name"`
-	Cmd    string `yaml:"cmd"`
-	Mode   string `yaml:"mode"`
-	Output string `yaml:"-"`
+	Name string `yaml:"name"`
+	Cmd  string `yaml:"cmd"`
+	Mode string `yaml:"mode"`
 }
 
 type Config struct {
@@ -43,8 +41,21 @@ func eventsHandler(config *Config) http.HandlerFunc {
 
 		// Local state for this connection
 		buffers := make([]string, len(config.Commands))
+
 		for i, c := range config.Commands {
-			buffers[i] = c.Output
+			if c.Mode != "static" {
+				continue
+			}
+
+			cmd := exec.CommandContext(r.Context(), "sh", "-c", c.Cmd)
+			out, err := cmd.CombinedOutput()
+
+			if err != nil {
+				buffers[i] = err.Error()
+				continue
+			}
+
+			buffers[i] = string(out)
 		}
 
 		type update struct {
@@ -125,22 +136,6 @@ func main() {
 	if err != nil {
 		fmt.Printf("axew.yaml couldnt be parsed")
 		return
-	}
-
-	for i := range config.Commands {
-		if config.Commands[i].Mode == "poll" {
-			continue
-		}
-
-		cmd := exec.Command("sh", "-c", config.Commands[i].Cmd)
-		stdout, err := cmd.Output()
-
-		if err != nil {
-			log.Printf("Static command %q failed: %v", config.Commands[i].Name, err)
-			continue
-		}
-
-		config.Commands[i].Output = string(stdout)
 	}
 
 	http.HandleFunc("/", handler)
