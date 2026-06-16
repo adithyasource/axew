@@ -1,0 +1,17 @@
+tick_interval: 3
+
+commands:
+  - name: Kernel
+    cmd: uname -r
+    mode: static
+
+  - name: Top
+    cmd: top -b -n 1
+
+  - name: Memory
+    cmd: free -h
+    mode: static
+
+  - name: Disk
+    cmd: df -h
+    mode: static

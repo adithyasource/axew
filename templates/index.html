@@ -1,0 +1,42 @@
+<html>
+  <body>
+    <div id="content">
+      loading...
+    </div>
+    <script>
+      const eventSource = new EventSource('/events');
+
+      const root = document.getElementById("content")
+
+      eventSource.onmessage = (event) => {
+          const result = JSON.parse(event.data)
+          
+          if (result.count === 0) root.innerHTML = "" // Clear "loading..." only once
+
+          result.buffers.forEach((content, i) => {
+            let pre = root.children[i]
+            if (!pre) {
+              pre = document.createElement("pre")
+              root.appendChild(pre)
+            }
+            if (pre.textContent !== content) {
+                pre.textContent = content
+            }
+          })
+
+          // Cleanup extra children if buffers shrink
+          while (root.children.length > result.buffers.length) {
+              root.removeChild(root.lastChild)
+          }
+      };
+
+      eventSource.onerror = (error) => {
+          root.innerHTML = `sse error: ${JSON.stringify(error, 4)}`
+
+          if (eventSource.readyState === EventSource.CLOSED) {
+              root.innerHTML = "connection closed"
+          }
+      };
+    </script>
+  </body>
+</html>
