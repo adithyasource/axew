@@ -5,8 +5,8 @@ commands:
     cmd: uname -r
     mode: static
 
-  - name: Top
-    cmd: top -b -n 1
+  - name: Time
+    cmd: date
 
   - name: Memory
     cmd: free -h
