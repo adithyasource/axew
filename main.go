@@ -123,9 +123,9 @@ func eventsHandler(config *Config) http.HandlerFunc {
 }
 
 func main() {
-	contents, err := os.ReadFile("./axew.yaml")
+	contents, err := os.ReadFile("config.yaml")
 	if err != nil {
-		fmt.Printf("axew.yaml doesnt exist")
+		fmt.Printf("config.yaml doesnt exist")
 		return
 	}
 
@@ -134,7 +134,7 @@ func main() {
 	err = yaml.Unmarshal(contents, &config)
 
 	if err != nil {
-		fmt.Printf("axew.yaml couldnt be parsed")
+		fmt.Printf("config.yaml couldnt be parsed")
 		return
 	}
 

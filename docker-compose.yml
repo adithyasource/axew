@@ -1,0 +1,9 @@
+services:
+  axew:
+    image: axew_test:latest
+    container_name: axew
+    ports:
+      - 8080:8080
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+    restart: unless-stopped
