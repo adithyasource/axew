@@ -15,3 +15,7 @@ commands:
   - name: Disk
     cmd: df -h
     mode: static
+
+  - name: testing host binaries
+    cmd: nvim --version
+    mode: static

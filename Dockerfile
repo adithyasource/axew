@@ -13,6 +13,9 @@ FROM alpine:latest
 
 WORKDIR /app
 
+# for nsenter
+RUN apk add --no-cache util-linux
+
 COPY --from=builder /app/main .
 
 EXPOSE 8080

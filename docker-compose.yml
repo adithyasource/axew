@@ -1,9 +1,13 @@
 services:
   axew:
-    image: axew_test:latest
+    image: axew:latest
     container_name: axew
     ports:
       - 8080:8080
     volumes:
       - ./config.yaml:/app/config.yaml:ro
+
+    network_mode: host
+    pid: host
+    privileged: true
     restart: unless-stopped

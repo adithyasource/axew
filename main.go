@@ -47,7 +47,7 @@ func eventsHandler(config *Config) http.HandlerFunc {
 				continue
 			}
 
-			cmd := exec.CommandContext(r.Context(), "sh", "-c", c.Cmd)
+			cmd := exec.CommandContext(r.Context(), "nsenter", "-t", "1", "-m", "-u", "-i", "-n", "-p", "sh", "-c", c.Cmd)
 			out, err := cmd.CombinedOutput()
 
 			if err != nil {
@@ -76,7 +76,7 @@ func eventsHandler(config *Config) http.HandlerFunc {
 
 				run := func() {
 					// Use CommandContext so processes are killed if the client disconnects
-					cmd := exec.CommandContext(r.Context(), "sh", "-c", cmdCfg.Cmd)
+					cmd := exec.CommandContext(r.Context(), "nsenter", "-t", "1", "-m", "-u", "-i", "-n", "-p", "sh", "-c", cmdCfg.Cmd)
 					out, _ := cmd.CombinedOutput()
 					select {
 					case updateChan <- update{idx, string(out)}:
